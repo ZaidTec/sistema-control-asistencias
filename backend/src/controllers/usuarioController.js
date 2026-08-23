@@ -142,6 +142,30 @@ const actualizarUsuario = async (req, res) => {
             });
         }
 
+
+        const existe = await pool.query(
+            'SELECT username FROM usuario WHERE id = $1',
+            [id]
+        );
+
+
+        if (existe.rows.length === 0) {
+
+            return res.status(404).json({
+                mensaje: 'Usuario no encontrado'
+            });
+        }
+
+
+        if (existe.rows[0].username === 'admin' && (
+            activo === false || rol !== undefined
+        )) {
+
+            return res.status(403).json({
+                mensaje: 'No se puede modificar el estado o rol del usuario administrador'
+            });
+        }
+
         let rolNormalizado;
 
         if (rol !== undefined) {
@@ -242,6 +266,14 @@ const eliminarUsuario = async (req, res) => {
 
             return res.status(404).json({
                 mensaje: 'Usuario no encontrado'
+            });
+        }
+
+
+        if (existe.rows[0].username === 'admin') {
+
+            return res.status(403).json({
+                mensaje: 'No se puede eliminar el usuario administrador'
             });
         }
 

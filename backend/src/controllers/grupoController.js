@@ -14,7 +14,7 @@ const obtenerGrupos = async (req, res) => {
                 activo
             FROM grupo
             WHERE activo = true
-            ORDER BY semestre DESC, clave;
+            ORDER BY semestre ASC, clave;
         `);
 
         res.json(result.rows);

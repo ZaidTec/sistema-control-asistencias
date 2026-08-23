@@ -14,7 +14,7 @@ const obtenerMaterias = async (req, res) => {
                 activo
             FROM materia
             WHERE activo = true
-            ORDER BY clave;
+            ORDER BY nombre ASC;
         `);
 
         res.json(result.rows);
