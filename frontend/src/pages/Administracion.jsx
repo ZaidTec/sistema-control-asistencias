@@ -85,13 +85,18 @@ function Administracion() {
       return "";
     }
 
-    const d = new Date(fecha);
+    const str = String(fecha);
+    const datePart = str.includes("T") ? str.split("T")[0] : str;
+    const partes = datePart.split("-");
+    const y = parseInt(partes[0], 10);
+    const m = parseInt(partes[1], 10);
+    const d = parseInt(partes[2], 10);
 
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) {
+      return str;
+    }
 
-    const dd = String(d.getDate()).padStart(2, "0");
-
-    return `${d.getFullYear()}-${mm}-${dd}`;
+    return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   };
 
   const formatearFechaCorta = (fecha) => {
@@ -99,17 +104,18 @@ function Administracion() {
       return "";
     }
 
-    const d = new Date(fecha);
+    const str = String(fecha);
+    const datePart = str.includes("T") ? str.split("T")[0] : str;
+    const partes = datePart.split("-");
+    const y = parseInt(partes[0], 10);
+    const m = parseInt(partes[1], 10);
+    const d = parseInt(partes[2], 10);
 
-    if (Number.isNaN(d.getTime())) {
-      return String(fecha);
+    if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) {
+      return str;
     }
 
-    const dd = String(d.getDate()).padStart(2, "0");
-
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-
-    return `${dd}/${mm}/${d.getFullYear()}`;
+    return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
   };
 
   /* =========================================

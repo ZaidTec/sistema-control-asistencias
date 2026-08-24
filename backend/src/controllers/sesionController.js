@@ -237,10 +237,12 @@ const generarSesiones = async (req, res) => {
         });
     }
 };
-
 const obtenerSesionesHoy = async (req, res) => {
 
     try {
+
+        const fechaParam = req.query.fecha;
+
 
         const result = await pool.query(`
             SELECT
@@ -293,11 +295,11 @@ const obtenerSesionesHoy = async (req, res) => {
             LEFT JOIN registro_asistencia ra
                 ON ra.sesion_clase_id = sc.id
 
-            WHERE sc.fecha = CURRENT_DATE
+            WHERE sc.fecha = $1
               AND ac.activo = true
 
             ORDER BY sc.hora_inicio;
-        `);
+        `, [fechaParam || new Date().toISOString().split('T')[0]]);
 
 
         res.json(result.rows);
