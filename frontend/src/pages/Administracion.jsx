@@ -69,6 +69,7 @@ function Administracion() {
     fecha_fin: "",
   });
   const [guardandoPeriodoEdicion, setGuardandoPeriodoEdicion] = useState(false);
+  const [periodoEliminar, setPeriodoEliminar] = useState(null);
 
   const [grupoEdicion, setGrupoEdicion] = useState(null);
   const [grupoEditForm, setGrupoEditForm] = useState({
@@ -76,6 +77,7 @@ function Administracion() {
     semestre: "",
   });
   const [guardandoGrupoEdicion, setGuardandoGrupoEdicion] = useState(false);
+  const [grupoEliminar, setGrupoEliminar] = useState(null);
 
   const [eliminarId, setEliminarId] = useState(null);
   const [eliminando, setEliminando] = useState(false);
@@ -396,6 +398,34 @@ function Administracion() {
     }
   };
 
+  const confirmarEliminarPeriodo = async () => {
+    if (!periodoEliminar) {
+      return;
+    }
+
+    setEliminando(true);
+
+    try {
+      await api.delete(`/periodos/${periodoEliminar.id}`);
+
+      mostrarMensaje("Periodo desactivado correctamente.");
+
+      setPeriodoEliminar(null);
+
+      cargarInformacion();
+    } catch (err) {
+      console.error(err);
+
+      setError(
+        err.response?.data?.mensaje || "No se pudo desactivar el periodo.",
+      );
+
+      setPeriodoEliminar(null);
+    } finally {
+      setEliminando(false);
+    }
+  };
+
   /* =========================================
        EDITAR GRUPO
     ========================================== */
@@ -455,8 +485,34 @@ function Administracion() {
     }
   };
 
+  const confirmarEliminarGrupo = async () => {
+    if (!grupoEliminar) {
+      return;
+    }
+
+    setEliminando(true);
+
+    try {
+      await api.delete(`/grupos/${grupoEliminar.id}`);
+
+      mostrarMensaje("Grupo desactivado correctamente.");
+
+      setGrupoEliminar(null);
+
+      cargarInformacion();
+    } catch (err) {
+      console.error(err);
+
+      setError(err.response?.data?.mensaje || "No se pudo desactivar el grupo.");
+
+      setGrupoEliminar(null);
+    } finally {
+      setEliminando(false);
+    }
+  };
+
   /* =========================================
-       PERIODOS
+       PERIDOS
     ========================================== */
 
   const cambiarPeriodo = (e) => {
@@ -1128,6 +1184,15 @@ function Administracion() {
                               >
                                 <Pencil size={14} />
                               </button>
+
+                              <button
+                                className="icon-button delete-button"
+                                title="Desactivar periodo"
+                                aria-label={`Desactivar periodo ${periodo.nombre}`}
+                                onClick={() => setPeriodoEliminar(periodo)}
+                              >
+                                <Trash2 size={14} />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -1203,6 +1268,17 @@ function Administracion() {
                   </div>
                 </form>
               </Modal>
+
+              <ConfirmDialog
+                open={periodoEliminar !== null}
+                title="Desactivar periodo"
+                message="¿Seguro que deseas desactivar este periodo? No estará disponible para nuevas asignaciones."
+                confirmLabel="Desactivar"
+                cancelLabel="Cancelar"
+                onCancel={() => setPeriodoEliminar(null)}
+                onConfirm={confirmarEliminarPeriodo}
+                loading={eliminando}
+              />
             </>
           )}
 
@@ -1310,6 +1386,15 @@ function Administracion() {
                               >
                                 <Pencil size={14} />
                               </button>
+
+                              <button
+                                className="icon-button delete-button"
+                                title="Desactivar grupo"
+                                aria-label={`Desactivar grupo ${grupo.clave}`}
+                                onClick={() => setGrupoEliminar(grupo)}
+                              >
+                                <Trash2 size={14} />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -1371,6 +1456,17 @@ function Administracion() {
                   </div>
                 </form>
               </Modal>
+
+              <ConfirmDialog
+                open={grupoEliminar !== null}
+                title="Desactivar grupo"
+                message="¿Seguro que deseas desactivar este grupo? No estará disponible para nuevas asignaciones."
+                confirmLabel="Desactivar"
+                cancelLabel="Cancelar"
+                onCancel={() => setGrupoEliminar(null)}
+                onConfirm={confirmarEliminarGrupo}
+                loading={eliminando}
+              />
             </>
           )}
 
