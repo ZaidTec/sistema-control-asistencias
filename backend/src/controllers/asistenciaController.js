@@ -130,21 +130,6 @@ const registrarAsistencia = async (req, res) => {
 
 
         /*
-         * PRESENTE no debe tener observaciones
-         */
-
-        if (
-            estado === 'PRESENTE' &&
-            observaciones
-        ) {
-
-            return res.status(400).json({
-                mensaje: 'Una asistencia presente no puede tener observaciones'
-            });
-        }
-
-
-        /*
          * Verificar que exista la sesión
          */
 
@@ -200,9 +185,7 @@ const registrarAsistencia = async (req, res) => {
             sesion_clase_id,
             usuario_id,
             estado,
-            estado === 'PRESENTE'
-                ? null
-                : observaciones || null
+            observaciones || null
         ]);
 
 
@@ -262,17 +245,6 @@ const actualizarAsistencia = async (req, res) => {
         }
 
 
-        if (
-            estado === 'PRESENTE' &&
-            observaciones
-        ) {
-
-            return res.status(400).json({
-                mensaje: 'Una asistencia presente no puede tener observaciones'
-            });
-        }
-
-
         const result = await pool.query(`
             UPDATE registro_asistencia
             SET
@@ -282,9 +254,7 @@ const actualizarAsistencia = async (req, res) => {
             RETURNING *;
         `, [
             estado,
-            estado === 'PRESENTE'
-                ? null
-                : observaciones || null,
+            observaciones || null,
             id
         ]);
 
