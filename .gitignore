@@ -4,6 +4,9 @@ node_modules/
 .agents
 AGENTS.md 
 README.md
+CLAUDE.md
+DEPLY.md
 report.md
 skills-lock.json
 localhost.txt
+docs/

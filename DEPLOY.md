@@ -19,6 +19,8 @@ Los cambios de código necesarios ya están hechos en el repo:
    ```
    postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
    ```
+   postgresql://postgres:[YOUR-PASSWORD]@db.xvozfxdaqvcpyemnnwvg.supabase.co:5432/postgres
+
    Guárdala (la usarás en Render como `DATABASE_URL`).
 3. Ve a **SQL Editor** y ejecuta los archivos en orden (pega todo el contenido):
    1. `database/supabase_schema.sql` — crea las tablas, índices y restricciones.

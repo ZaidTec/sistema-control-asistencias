@@ -1,10 +1,15 @@
 const pool = require('../config/database');
 
 
-// Obtener periodos activos
+// Obtener periodos activos.
+// Con ?incluir_inactivos=true devuelve también los inactivos
+// (lo usa Reportes para consultar historial).
 const obtenerPeriodos = async (req, res) => {
 
     try {
+
+        const incluirInactivos =
+            req.query.incluir_inactivos === 'true';
 
         const result = await pool.query(`
             SELECT
@@ -14,8 +19,8 @@ const obtenerPeriodos = async (req, res) => {
                 fecha_fin,
                 activo
             FROM periodo_escolar
-            WHERE activo = true
-            ORDER BY fecha_inicio DESC;
+            ${incluirInactivos ? '' : 'WHERE activo = true'}
+            ORDER BY activo DESC, fecha_inicio DESC;
         `);
 
         res.json(result.rows);
@@ -201,6 +206,30 @@ const desactivarPeriodo = async (req, res) => {
     try {
 
         const { id } = req.params;
+
+
+        /*
+         * No permitir desactivar un periodo con asignaciones activas:
+         * sus clases dejarían de poder filtrarse en Reportes aunque
+         * se sigan registrando asistencias desde el Dashboard.
+         */
+        const asignaciones = await pool.query(`
+            SELECT COUNT(*)::int AS total
+            FROM asignacion_clase
+            WHERE periodo_id = $1
+              AND activo = true;
+        `, [id]);
+
+
+        const totalAsignaciones = asignaciones.rows[0].total;
+
+        if (totalAsignaciones > 0) {
+
+            return res.status(409).json({
+                mensaje: `No se puede desactivar el periodo: tiene ${totalAsignaciones} asignación(es) activa(s). Desactívalas o muévelas a otro periodo primero.`
+            });
+        }
+
 
         const result = await pool.query(`
             UPDATE periodo_escolar
