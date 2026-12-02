@@ -25,6 +25,9 @@ function Reportes() {
 
     const [error, setError] = useState("");
 
+    /* true después de una búsqueda exitosa (aunque devuelva 0 filas) */
+    const [buscado, setBuscado] = useState(false);
+
     const [filtros, setFiltros] = useState({
         periodo_id: "",
         docente_id: "",
@@ -51,7 +54,9 @@ function Reportes() {
 
             const [periodosResponse, docentesResponse] =
                 await Promise.all([
-                    api.get("/periodos"),
+                    api.get("/periodos", {
+                        params: { incluir_inactivos: true }
+                    }),
                     api.get("/docentes")
                 ]);
 
@@ -96,6 +101,17 @@ function Reportes() {
 
     const buscarReporte = async () => {
 
+        if (
+            filtros.fecha_inicio &&
+            filtros.fecha_fin &&
+            filtros.fecha_inicio > filtros.fecha_fin
+        ) {
+            setError(
+                "La fecha inicial no puede ser posterior a la fecha final."
+            );
+            return;
+        }
+
         try {
 
             setLoading(true);
@@ -133,6 +149,7 @@ function Reportes() {
 
 
             setResultados(response.data);
+            setBuscado(true);
 
         } catch (error) {
 
@@ -141,7 +158,12 @@ function Reportes() {
                 error
             );
 
+            /* No dejar en pantalla resultados de una búsqueda anterior */
+            setResultados([]);
+            setBuscado(false);
+
             setError(
+                error.response?.data?.mensaje ||
                 "No se pudo obtener el reporte."
             );
 
@@ -169,6 +191,8 @@ function Reportes() {
         });
 
         setResultados([]);
+
+        setBuscado(false);
 
         setError("");
 
@@ -384,6 +408,7 @@ function Reportes() {
                                             value={periodo.id}
                                         >
                                             {periodo.nombre}
+                                            {!periodo.activo && " (inactivo)"}
                                         </option>
 
                                     ))}
@@ -441,6 +466,7 @@ function Reportes() {
                                     type="date"
                                     name="fecha_inicio"
                                     value={filtros.fecha_inicio}
+                                    max={filtros.fecha_fin || undefined}
                                     onChange={manejarCambio}
                                 />
 
@@ -460,6 +486,7 @@ function Reportes() {
                                     type="date"
                                     name="fecha_fin"
                                     value={filtros.fecha_fin}
+                                    min={filtros.fecha_inicio || undefined}
                                     onChange={manejarCambio}
                                 />
 
@@ -706,8 +733,16 @@ function Reportes() {
 
                             <EmptyState
                                 icon={BarChart3}
-                                title="No hay resultados"
-                                text={'Selecciona los filtros y presiona "Buscar" para consultar las asistencias.'}
+                                title={
+                                    buscado
+                                        ? "Sin coincidencias"
+                                        : "No hay resultados"
+                                }
+                                text={
+                                    buscado
+                                        ? "No hay clases que cumplan con los filtros seleccionados. Prueba ampliar el rango de fechas o quitar algún filtro."
+                                        : 'Selecciona los filtros y presiona "Buscar" para consultar las asistencias.'
+                                }
                             />
 
                         ) : (

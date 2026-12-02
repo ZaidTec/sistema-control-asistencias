@@ -1000,6 +1000,25 @@
     }
 
 
+    /*
+     * En papel vertical el ancho imprimible (< 768px) activa las
+     * reglas móviles: deshacer las que rompen la tabla impresa.
+     */
+    .reportes-table td.fecha-cell {
+        display: table-cell;
+    }
+
+
+    .reportes-table td[data-label]::before {
+        content: none;
+    }
+
+
+    .bottom-nav {
+        display: none !important;
+    }
+
+
     /* Fecha, Horario y Estado no se parten */
     .reportes-table tbody td:nth-child(1),
     .reportes-table tbody td:nth-child(6),
